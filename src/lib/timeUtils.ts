@@ -419,8 +419,14 @@ export function getBlockPositionForDay(
     const offsetMinutes = clampedStart - gridStartMin;
     const durationMinutes = Math.max(15, clampedEnd - clampedStart);
 
-    const topPercent = (offsetMinutes / TOTAL_GRID_MINUTES) * 100;
-    const heightPercent = Math.min(100 - topPercent, (durationMinutes / TOTAL_GRID_MINUTES) * 100);
+    const topPercent = Math.max(
+      0,
+      Math.min(100, (offsetMinutes / TOTAL_GRID_MINUTES) * 100)
+    );
+    const heightPercent = Math.max(
+      0,
+      Math.min(100 - topPercent, (durationMinutes / TOTAL_GRID_MINUTES) * 100)
+    );
     return { topPercent, heightPercent };
   }
 
@@ -450,10 +456,13 @@ export function getBlockPositionForDay(
   const offsetMinutes = differenceInMinutes(clampedStart, gridStart);
   const durationMinutes = Math.max(15, differenceInMinutes(clampedEnd, clampedStart));
 
-  const topPercent = (offsetMinutes / TOTAL_GRID_MINUTES) * 100;
-  const heightPercent = Math.min(
-    100 - topPercent,
-    (durationMinutes / TOTAL_GRID_MINUTES) * 100
+  const topPercent = Math.max(
+    0,
+    Math.min(100, (offsetMinutes / TOTAL_GRID_MINUTES) * 100)
+  );
+  const heightPercent = Math.max(
+    0,
+    Math.min(100 - topPercent, (durationMinutes / TOTAL_GRID_MINUTES) * 100)
   );
 
   return { topPercent, heightPercent };

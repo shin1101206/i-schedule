@@ -21,7 +21,9 @@ import type {
 } from '../types/schedule';
 import {
   GRID_END_HOUR,
+  GRID_START_HOUR,
   SLOT_DURATION_MINUTES,
+  TOTAL_GRID_MINUTES,
   doesBlockCoverSlot,
   doesBlockMatchDay,
   findTopFreeSlots,
@@ -66,6 +68,8 @@ const HEATMAP_LEGEND = [
   { percent: 60, label: 'Khá bận (≤75%)' },
   { percent: 90, label: 'Rất bận (>75%)' },
 ];
+
+const clampPercent = (value: number) => Math.max(0, Math.min(100, value));
 
 interface DragState {
   dayIndex: number;
@@ -477,7 +481,7 @@ export function WeekGrid({
   const allSelected = selectedMemberIds.size === members.length;
 
   return (
-    <div className="h-full flex gap-3">
+    <div className="flex h-full min-h-0 gap-3 overflow-hidden">
       <aside className="w-64 shrink-0 flex flex-col gap-3 overflow-y-auto pr-0.5">
         {mode === 'group' && (
           <>
@@ -624,7 +628,7 @@ export function WeekGrid({
         </div>
       </aside>
 
-      <main className="flex-1 min-w-0 min-h-0 flex flex-col gap-2 overflow-hidden">
+      <main className="flex min-h-0 min-w-0 flex-1 flex-col gap-2 overflow-hidden">
 
       {/* Lỗi RPC */}
       {error && (
@@ -662,12 +666,12 @@ export function WeekGrid({
         )}
 
       {/* Khung lưới chính T2 - CN */}
-      <div className="flex-1 min-h-0 overflow-hidden rounded-xl border border-slate-200/80 bg-white shadow-xs">
-        <div className="schedule-scroll h-full overflow-x-auto">
-          <div className={`h-full min-w-[780px] flex flex-col ${dragState ? 'select-none' : ''}`}>
+      <div className="flex h-full min-h-0 flex-1 flex-col overflow-hidden rounded-xl border border-slate-200/80 bg-white shadow-xs">
+        <div className="schedule-scroll flex h-full min-h-0 flex-col overflow-x-auto overflow-y-hidden">
+          <div className={`flex h-full min-h-0 min-w-[780px] flex-col ${dragState ? 'select-none' : ''}`}>
             {/* Header T2 -> CN */}
             <div className="shrink-0 grid grid-cols-[64px_repeat(7,minmax(0,1fr))] border-b border-slate-200 bg-slate-50/90">
-              <div className="flex items-center justify-center border-r border-slate-200 px-2 py-2.5 text-[11px] font-medium text-slate-400">
+              <div className="flex items-center justify-center border-r border-slate-200 px-1 py-1.5 text-[10px] font-medium text-slate-400">
                 Giờ
               </div>
               {weekDays.map((day, dayIndex) => {
@@ -675,19 +679,19 @@ export function WeekGrid({
                 return (
                   <div
                     key={toISODateString(day)}
-                    className={`flex flex-col items-center justify-center border-r border-slate-200 px-2 py-2.5 last:border-r-0 ${
+                    className={`flex flex-col items-center justify-center border-r border-slate-200 px-1 py-1.5 last:border-r-0 ${
                       meta.isToday ? 'bg-indigo-50/40' : ''
                     }`}
                   >
                     <span
-                      className={`text-xs font-bold ${
+                      className={`text-[11px] font-bold leading-tight ${
                         meta.isToday ? 'text-indigo-700' : 'text-slate-700'
                       }`}
                     >
                       {meta.shortLabel}
                     </span>
                     <span
-                      className={`mt-0.5 rounded-full px-2 py-0.5 text-[11px] font-medium ${
+                      className={`mt-0.5 rounded-full px-1.5 py-0 text-[10px] font-medium leading-4 ${
                         meta.isToday ? 'bg-indigo-600 text-white' : 'text-slate-500'
                       }`}
                     >
@@ -701,17 +705,17 @@ export function WeekGrid({
             {/* Thân lưới 06:00 -> 22:00 */}
             <div className="relative min-h-0 flex-1 grid grid-cols-[64px_repeat(7,minmax(0,1fr))]">
               {/* Cột trục giờ */}
-              <div className="relative grid grid-rows-[repeat(32,minmax(0,1fr))] border-r border-slate-200 bg-slate-50/50">
+              <div className="relative grid min-h-0 grid-rows-[repeat(32,minmax(0,1fr))] border-r border-slate-200 bg-slate-50/50">
                 {timeSlots.map((slot) => (
                   <div
                     key={slot.index}
-                    className={`flex items-start justify-end pr-2 text-[11px] tabular-nums ${
+                    className={`flex min-h-0 items-start justify-end pr-1.5 text-[10px] leading-none tabular-nums ${
                       slot.isHourStart
                         ? 'border-t border-slate-200/80 font-medium text-slate-500 first:border-t-0'
                         : 'border-t border-dashed border-slate-100 text-transparent'
                     }`}
                   >
-                    <span className="-translate-y-2">{slot.isHourStart ? slot.label : ''}</span>
+                    <span className="-translate-y-1">{slot.isHourStart ? slot.label : ''}</span>
                   </div>
                 ))}
                 <span className="absolute bottom-0 right-2 translate-y-1/2 bg-slate-50/80 text-[10px] font-medium tabular-nums text-slate-400">
@@ -736,7 +740,7 @@ export function WeekGrid({
                 return (
                   <div
                     key={toISODateString(day)}
-                    className={`relative grid grid-rows-[repeat(32,minmax(0,1fr))] border-r border-slate-200 last:border-r-0 ${
+                    className={`relative grid min-h-0 grid-rows-[repeat(32,minmax(0,1fr))] border-r border-slate-200 last:border-r-0 ${
                       meta.isToday ? 'bg-indigo-50/40' : 'bg-white'
                     }`}
                   >
@@ -816,8 +820,8 @@ export function WeekGrid({
                       <div
                         className="pointer-events-none absolute left-0.5 right-0.5 z-10 rounded-lg border-2 border-emerald-500 bg-emerald-400/10 ring-2 ring-emerald-500/20"
                         style={{
-                          top: `${((highlightedRange.startMinutes - 6 * 60) / (GRID_END_HOUR - 6) / 60) * 100}%`,
-                          height: `${((highlightedRange.endMinutes - highlightedRange.startMinutes) / ((GRID_END_HOUR - 6) * 60)) * 100}%`,
+                          top: `${clampPercent(((highlightedRange.startMinutes - GRID_START_HOUR * 60) / TOTAL_GRID_MINUTES) * 100)}%`,
+                          height: `${clampPercent(((highlightedRange.endMinutes - highlightedRange.startMinutes) / TOTAL_GRID_MINUTES) * 100)}%`,
                         }}
                       />
                     )}
@@ -828,7 +832,7 @@ export function WeekGrid({
                         const start = parseBlockTimeToMinutes(`${previewPlan.start_time}:00`);
                         const end = parseBlockTimeToMinutes(`${previewPlan.end_time}:00`);
                         if (start === null || end === null || end <= start) return null;
-                        const gridStart = 6 * 60;
+                        const gridStart = GRID_START_HOUR * 60;
                         const gridEnd = GRID_END_HOUR * 60;
                         const clampedStart = Math.max(start, gridStart);
                         const clampedEnd = Math.min(end, gridEnd);
@@ -837,9 +841,8 @@ export function WeekGrid({
                           <div
                             className="pointer-events-none absolute left-1 right-1 z-[25] rounded-lg border-2 border-dashed border-violet-600 bg-violet-400/15 px-2 py-1 shadow-sm"
                             style={{
-                              top: `${((clampedStart - gridStart) / (gridEnd - gridStart)) * 100}%`,
-                              height: `${((clampedEnd - clampedStart) / (gridEnd - gridStart)) * 100}%`,
-                              minHeight: '28px',
+                              top: `${clampPercent((clampedStart - gridStart) / TOTAL_GRID_MINUTES * 100)}%`,
+                              height: `${clampPercent((clampedEnd - clampedStart) / TOTAL_GRID_MINUTES * 100)}%`,
                             }}
                           >
                             <span className="text-[10px] font-bold text-violet-800">
@@ -858,7 +861,7 @@ export function WeekGrid({
                           <div
                             className="pointer-events-none absolute left-0 right-0 z-30 border-t border-rose-500"
                             style={{
-                              top: `${((nowMinutes - 6 * 60) / ((GRID_END_HOUR - 6) * 60)) * 100}%`,
+                              top: `${clampPercent((nowMinutes - GRID_START_HOUR * 60) / TOTAL_GRID_MINUTES * 100)}%`,
                             }}
                           >
                             <span className="absolute left-0 top-0 h-2 w-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-rose-500 shadow-sm" />
@@ -887,16 +890,21 @@ export function WeekGrid({
                     {!isLoading &&
                       mode === 'group' &&
                       groupedEventBlocksByDay[dayIndex]?.map((cluster, clusterIndex) => {
-                        const gridStart = 6 * 60;
+                        const gridStart = GRID_START_HOUR * 60;
                         const gridEnd = GRID_END_HOUR * 60;
                         const clampedStart = Math.max(gridStart, cluster.start);
                         const clampedEnd = Math.min(gridEnd, cluster.end);
                         if (clampedEnd <= clampedStart) return null;
 
-                        const topPercent =
-                          ((clampedStart - gridStart) / (gridEnd - gridStart)) * 100;
-                        const heightPercent =
-                          ((clampedEnd - clampedStart) / (gridEnd - gridStart)) * 100;
+                        const topPercent = clampPercent(
+                          ((clampedStart - gridStart) / TOTAL_GRID_MINUTES) * 100
+                        );
+                        const heightPercent = clampPercent(
+                          Math.min(
+                            100 - topPercent,
+                            ((clampedEnd - clampedStart) / TOTAL_GRID_MINUTES) * 100
+                          )
+                        );
                         const extendsPastGrid = cluster.end > gridEnd;
                         const primaryBlock = cluster.attendees[0]?.block;
                         if (!primaryBlock) return null;
@@ -906,7 +914,7 @@ export function WeekGrid({
                             key={`event-cluster-${dayIndex}-${clusterIndex}-${primaryBlock.event_id}`}
                             type="button"
                             onClick={() => openSlotRangeDetailForCluster(dayIndex, cluster.start, cluster.end)}
-                            className={`absolute left-1 right-1 z-10 overflow-hidden rounded-lg border px-2 py-1 text-left shadow-sm transition ${
+                            className={`absolute left-1 right-1 z-10 overflow-hidden rounded-lg border px-1 py-0 text-left shadow-sm transition ${
                               primaryBlock.status === 'tentative'
                                 ? 'border-amber-400 border-dashed bg-amber-50/95 text-amber-950 hover:bg-amber-100'
                                 : 'border-indigo-300 bg-indigo-100/95 text-indigo-950 hover:bg-indigo-200/90'
@@ -914,7 +922,6 @@ export function WeekGrid({
                             style={{
                               top: `${topPercent}%`,
                               height: `${heightPercent}%`,
-                              minHeight: '24px',
                             }}
                             title={`${minutesToTimeLabel(cluster.start)}–${minutesToTimeLabel(cluster.end)}`}
                           >
@@ -925,10 +932,10 @@ export function WeekGrid({
                                     key={`${attendee.block.event_id}-${attendeeIndex}`}
                                     className="min-w-0 border-l border-indigo-900/10 px-1"
                                   >
-                                    <p className="truncate text-[10px] font-bold leading-tight">
+                                    <p className="truncate text-[9px] font-bold leading-[9px]">
                                       {attendee.displayName}
                                     </p>
-                                    <p className="mt-0.5 truncate text-[9px] font-semibold leading-tight opacity-90">
+                                    <p className="truncate text-[8px] font-semibold leading-[8px] opacity-90">
                                       {attendee.displayTitle}
                                     </p>
                                   </div>
@@ -936,16 +943,16 @@ export function WeekGrid({
                               </div>
                             ) : (
                               <div className="flex h-full min-w-0 flex-col justify-center">
-                                <p className="truncate text-[10px] font-bold leading-tight">
+                                <p className="truncate text-[9px] font-bold leading-[9px]">
                                   {cluster.attendees[0].displayName}
                                 </p>
-                                <p className="mt-0.5 truncate text-[9px] font-semibold leading-tight opacity-90">
+                                <p className="truncate text-[8px] font-semibold leading-[8px] opacity-90">
                                   {cluster.attendees[0].displayTitle}
                                 </p>
                               </div>
                             )}
                             {extendsPastGrid && (
-                              <span className="absolute bottom-0.5 right-1 z-20 rounded bg-white/90 px-1 text-[9px] font-semibold leading-3">
+                              <span className="absolute bottom-0 right-0 z-20 rounded bg-white/90 px-0.5 text-[8px] font-semibold leading-[9px]">
                                 đến {minutesToTimeLabel(cluster.end)}
                               </span>
                             )}
@@ -975,11 +982,10 @@ export function WeekGrid({
                         return (
                           <div
                             key={`${block.event_id}-${dayIndex}-${block.start_time}`}
-                            className={`group absolute left-1 right-1 z-10 overflow-visible rounded-lg border px-2 py-1 text-left shadow-sm transition ${statusStyle}`}
+                            className={`group absolute left-1 right-1 z-10 overflow-visible rounded-lg border px-1 py-0 text-left shadow-sm transition ${statusStyle}`}
                             style={{
                               top: `${pos.topPercent}%`,
                               height: `${pos.heightPercent}%`,
-                              minHeight: '24px',
                             }}
                             onPointerDown={(e) => e.stopPropagation()}
                           >
@@ -991,11 +997,11 @@ export function WeekGrid({
                                   current === block.event_id ? null : block.event_id
                                 );
                               }}
-                              className="h-full w-full overflow-hidden pr-5 text-left"
+                              className="h-full w-full overflow-hidden pr-4 text-left"
                               title={`${block.title ?? 'Lịch bận'} (${formatTimeShort(block.start_time)} – ${formatTimeShort(block.end_time)}) — Nhấn để xem hoặc hủy lịch`}
                             >
                               <div className="flex items-center justify-between gap-1">
-                                <p className="truncate text-[11px] font-bold leading-tight">
+                                <p className="truncate text-[9px] font-bold leading-[9px]">
                                   {block.title ?? 'Lịch bận'}
                                 </p>
                                 <div className="flex shrink-0 items-center gap-0.5 opacity-65">
@@ -1005,13 +1011,13 @@ export function WeekGrid({
                                   )}
                                 </div>
                               </div>
-                              <p className="truncate text-[10px] opacity-80">
+                              <p className="truncate text-[8px] leading-[8px] opacity-80">
                                 {formatTimeShort(block.start_time)} –{' '}
                                 {extendsPastGrid
                                   ? `${String(GRID_END_HOUR).padStart(2, '0')}:00`
                                   : formatTimeShort(block.end_time)}
                                 {extendsPastGrid && (
-                                  <span className="ml-1 text-[9px] font-semibold">
+                                  <span className="ml-0.5 text-[8px] font-semibold">
                                     · đến {formatTimeShort(block.end_time)}
                                   </span>
                                 )}

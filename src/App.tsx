@@ -453,7 +453,7 @@ export default function App() {
           onSuggestPlan={() => setShowPlanModal(true)}
         />
 
-        <div className="flex-1 min-h-0">
+        <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
           <WeekGrid
             weekStart={weekStart}
             mode={mode}
