@@ -28,6 +28,7 @@ interface TopBarProps {
   onNextWeek: () => void;
   onToday: () => void;
   onChangeMode: (mode: ScheduleMode) => void;
+  onOpenAccount: () => void;
   onSignOut: () => void;
   onNotify: (type: 'success' | 'error' | 'info', message: string) => void;
 }
@@ -53,6 +54,7 @@ export function TopBar({
   onNextWeek,
   onToday,
   onChangeMode,
+  onOpenAccount,
   onSignOut,
   onNotify,
 }: TopBarProps) {
@@ -201,12 +203,15 @@ export function TopBar({
           </span>
 
           <div className="flex items-center gap-1.5 border-l border-slate-200 pl-2.5">
-            <div
+            <button
+              type="button"
+              onClick={onOpenAccount}
               title={userDisplayName}
+              aria-label="Tài khoản và thông tin cá nhân"
               className="flex h-7 w-7 items-center justify-center rounded-full bg-indigo-100 text-xs font-bold text-indigo-700"
             >
               {userInitial}
-            </div>
+            </button>
             <button
               type="button"
               onClick={onSignOut}

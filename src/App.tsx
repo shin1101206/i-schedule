@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import { addWeeks, parseISO } from 'date-fns';
 import { AlertTriangle, Loader2, RefreshCw } from 'lucide-react';
 import { useAuth } from './hooks/useAuth';
@@ -15,6 +16,7 @@ import { SlotDrawer, type SelectedSlotDetail } from './components/SlotDrawer';
 import { EventModal } from './components/EventModal';
 import { ToastContainer } from './components/Toast';
 import { PlanSuggestModal } from './components/PlanSuggestModal';
+import { AccountModal } from './components/AccountModal';
 import { findFreeSlots } from './utils/freeSlotFinder';
 import { missingSupabaseEnvVars, supabaseConfigError } from './lib/supabase';
 import {
@@ -52,11 +54,13 @@ const createDefaultFormValues = (weekStart: Date): EventFormValues => ({
 export default function App() {
   const auth = useAuth();
   const groupState = useGroup(auth.user?.id);
+  const queryClient = useQueryClient();
 
   const [weekStart, setWeekStart] = useState<Date>(() => getWeekStart(new Date()));
   const [mode, setMode] = useState<ScheduleMode>('group');
   const [showGroupModal, setShowGroupModal] = useState(false);
   const [showPlanModal, setShowPlanModal] = useState(false);
+  const [showAccountModal, setShowAccountModal] = useState(false);
   const [previewPlan, setPreviewPlan] = useState<PlanSuggestion | null>(null);
   const [selectedSlotDetail, setSelectedSlotDetail] = useState<SelectedSlotDetail | null>(null);
   const [eventModal, setEventModal] = useState<ModalState>(() => ({
@@ -93,7 +97,7 @@ export default function App() {
         events: schedule.blocks,
         selectedMemberIds: new Set(groupState.members.map((member) => member.user_id)),
         startHour: 6,
-        endHour: 23,
+        endHour: 22,
         minDurationMinutes: 30,
       }),
     [groupState.members, schedule.blocks, weekStart]
@@ -137,11 +141,23 @@ export default function App() {
     const result = await auth.signOut();
     if (result.ok) {
       setShowGroupModal(false);
+      setShowAccountModal(false);
       setSelectedSlotDetail(null);
       notify('info', 'Đã đăng xuất.');
     } else {
       notify('error', result.error ?? 'Đăng xuất thất bại.');
     }
+  };
+
+  const handleSaveDisplayName = async (displayName: string) => {
+    const result = await auth.updateDisplayName(displayName);
+    if (result.ok) {
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ['group-members'] }),
+        queryClient.invalidateQueries({ queryKey: ['schedule'] }),
+      ]);
+    }
+    return result;
   };
 
   const openCreateModal = useCallback((initialValues: EventFormValues) => {
@@ -412,7 +428,18 @@ export default function App() {
         onNextWeek={() => setWeekStart((prev) => getWeekStart(addWeeks(prev, 1)))}
         onToday={() => setWeekStart(getWeekStart(new Date()))}
         onChangeMode={setMode}
+        onOpenAccount={() => setShowAccountModal(true)}
         onSignOut={handleSignOut}
+        onNotify={notify}
+      />
+
+      <AccountModal
+        open={showAccountModal}
+        user={auth.user}
+        profile={auth.profile}
+        onClose={() => setShowAccountModal(false)}
+        onSaveDisplayName={handleSaveDisplayName}
+        onDeleteAccount={auth.deleteAccount}
         onNotify={notify}
       />
 

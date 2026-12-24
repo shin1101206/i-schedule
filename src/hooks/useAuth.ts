@@ -8,6 +8,7 @@ interface AuthActionResult {
   ok: boolean;
   error?: string;
   needsEmailConfirmation?: boolean;
+  warning?: string;
 }
 
 export function useAuth() {
@@ -160,6 +161,79 @@ export function useAuth() {
     return { ok: true };
   }, []);
 
+  const updateDisplayName = useCallback(
+    async (displayName: string): Promise<AuthActionResult> => {
+      if (!supabase) {
+        return { ok: false, error: supabaseConfigError ?? 'Supabase chưa được cấu hình.' };
+      }
+      const userId = session?.user.id;
+      if (!userId) return { ok: false, error: 'Bạn cần đăng nhập để sửa thông tin cá nhân.' };
+
+      const trimmedName = displayName.trim();
+      if (trimmedName.length < 2) {
+        return { ok: false, error: 'Tên hiển thị cần tối thiểu 2 ký tự.' };
+      }
+
+      const { data, error: updateError } = await supabase
+        .from('profiles')
+        .update({ display_name: trimmedName })
+        .eq('id', userId)
+        .select('id, display_name, avatar_url, color_hex, timezone, created_at')
+        .single();
+
+      if (updateError) {
+        return {
+          ok: false,
+          error: translateSupabaseError(updateError, 'Không thể cập nhật tên hiển thị.'),
+        };
+      }
+
+      setProfile(data as Profile);
+      return { ok: true };
+    },
+    [session?.user.id]
+  );
+
+  const deleteAccount = useCallback(async (): Promise<AuthActionResult> => {
+    if (!supabase) {
+      return { ok: false, error: supabaseConfigError ?? 'Supabase chưa được cấu hình.' };
+    }
+    if (!session?.user.id) {
+      return { ok: false, error: 'Bạn cần đăng nhập để xóa tài khoản.' };
+    }
+
+    try {
+      const { error: deleteError } = await supabase.functions.invoke('delete-account', {
+        body: {},
+      });
+      if (deleteError) {
+        return {
+          ok: false,
+          error: translateSupabaseError(deleteError, 'Không thể xóa tài khoản.'),
+        };
+      }
+    } catch (err) {
+      return {
+        ok: false,
+        error: translateSupabaseError(err, 'Không thể kết nối dịch vụ xóa tài khoản.'),
+      };
+    }
+
+    let warning: string | undefined;
+    try {
+      const { error: signOutError } = await supabase.auth.signOut({ scope: 'local' });
+      if (signOutError) {
+        warning = `Tài khoản đã xóa; không thể dọn phiên đăng nhập cục bộ: ${translateSupabaseError(signOutError)}`;
+      }
+    } catch (err) {
+      warning = `Tài khoản đã xóa; không thể dọn phiên đăng nhập cục bộ: ${translateSupabaseError(err)}`;
+    }
+
+    setSession(null);
+    setProfile(null);
+    return { ok: true, warning };
+  }, [session?.user.id]);
+
   const refreshProfile = useCallback(async () => {
     const userId = session?.user?.id;
     if (!userId) return null;
@@ -180,6 +254,8 @@ export function useAuth() {
     signIn,
     signUp,
     signOut,
+    updateDisplayName,
+    deleteAccount,
     refreshProfile,
   };
 }
