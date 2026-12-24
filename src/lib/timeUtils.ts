@@ -12,7 +12,7 @@ import { vi } from 'date-fns/locale';
 import type { FreeSlotRecommendation, GroupWeekScheduleBlock, HeatmapStyle, TimeSlot } from '../types/schedule';
 
 export const GRID_START_HOUR = 6;
-export const GRID_END_HOUR = 23;
+export const GRID_END_HOUR = 22;
 export const SLOT_DURATION_MINUTES = 30;
 export const TOTAL_GRID_MINUTES = (GRID_END_HOUR - GRID_START_HOUR) * 60;
 
@@ -61,8 +61,8 @@ export function getDayHeaderMeta(date: Date, dayIndex: number) {
 }
 
 /**
- * Sinh các khung giờ 30 phút từ 06:00 đến 23:00 (mỗi phần tử là mốc bắt đầu của 1 ô 30 phút,
- * dừng ở 22:30 để phủ trọn khoảng 06:00–23:00 = 34 slot).
+ * Sinh các khung giờ 30 phút từ 06:00 đến 22:00 (mỗi phần tử là mốc bắt đầu của 1 ô 30 phút,
+ * dừng ở 21:30 để phủ trọn khoảng 06:00–22:00 = 32 slot).
  */
 export function generateTimeSlots(
   startHour: number = GRID_START_HOUR,
@@ -387,7 +387,7 @@ export function doesBlockMatchDay(
 }
 
 /**
- * Tính vị trí phần trăm (top, height) của 1 event block trong khung giờ 06:00–23:00.
+ * Tính vị trí phần trăm (top, height) của 1 event block trong khung giờ 06:00–22:00.
  * Hỗ trợ cả định dạng PostgreSQL `time` ("15:30:00") lẫn ISO timestamp.
  */
 export function getBlockPositionForDay(

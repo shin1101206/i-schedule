@@ -184,7 +184,12 @@ export function EventModal({
     try {
       if (isRecurringEdit && editScope === 'exception' && editingBlock) {
         if (exceptionAction === 'override') {
-          if (timeLabelToMinutes(form.end_time) <= timeLabelToMinutes(form.start_time)) {
+          const endMinutes = timeLabelToMinutes(form.end_time);
+          if (endMinutes > GRID_END_HOUR * 60) {
+            setLocalError('Giờ kết thúc không được muộn hơn 22:00.');
+            return;
+          }
+          if (endMinutes <= timeLabelToMinutes(form.start_time)) {
             setLocalError('Giờ kết thúc phải lớn hơn giờ bắt đầu.');
             return;
           }
@@ -211,7 +216,12 @@ export function EventModal({
         setLocalError('Vui lòng nhập tiêu đề lịch.');
         return;
       }
-      if (timeLabelToMinutes(form.end_time) <= timeLabelToMinutes(form.start_time)) {
+      const endMinutes = timeLabelToMinutes(form.end_time);
+      if (endMinutes > GRID_END_HOUR * 60) {
+        setLocalError('Giờ kết thúc không được muộn hơn 22:00.');
+        return;
+      }
+      if (endMinutes <= timeLabelToMinutes(form.start_time)) {
         setLocalError('Giờ kết thúc phải lớn hơn giờ bắt đầu.');
         return;
       }
@@ -443,12 +453,22 @@ export function EventModal({
                     onChange={(e) => setForm((prev) => ({ ...prev, end_time: e.target.value }))}
                     className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm font-medium text-slate-800 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/15"
                   >
+                    {timeLabelToMinutes(form.end_time) > GRID_END_HOUR * 60 && (
+                      <option value={form.end_time} disabled>
+                        {form.end_time} (lịch hiện tại)
+                      </option>
+                    )}
                     {TIME_OPTIONS.slice(1).map((t) => (
                       <option key={t} value={t}>
                         {t}
                       </option>
                     ))}
                   </select>
+                  {timeLabelToMinutes(form.end_time) > GRID_END_HOUR * 60 && (
+                    <p className="mt-1 text-[11px] text-amber-700">
+                      Chọn giờ kết thúc không muộn hơn 22:00 để lưu chỉnh sửa.
+                    </p>
+                  )}
                 </div>
               </div>
 

@@ -1,4 +1,5 @@
 import {
+  GRID_END_HOUR,
   doesBlockMatchDay,
   parseBlockTimeToMinutes,
   toISODateString,
@@ -46,7 +47,7 @@ export function filterFutureFreeSlots(slots: FreeSlot[]): FreeSlot[] {
 }
 
 function minutesToTime(totalMinutes: number): string {
-  const safe = Math.max(0, Math.min(23 * 60 + 59, totalMinutes));
+  const safe = Math.max(0, Math.min(GRID_END_HOUR * 60, totalMinutes));
   return `${String(Math.floor(safe / 60)).padStart(2, '0')}:${String(safe % 60).padStart(2, '0')}`;
 }
 
@@ -63,14 +64,14 @@ export function findFreeSlots(params: {
     events,
     selectedMemberIds,
     startHour = 6,
-    endHour = 23,
+    endHour = GRID_END_HOUR,
     minDurationMinutes = 30,
   } = params;
 
   if (selectedMemberIds.size === 0) return [];
 
   const gridStart = startHour * 60;
-  const gridEnd = endHour * 60;
+  const gridEnd = Math.min(endHour, GRID_END_HOUR) * 60;
   const step = 30;
   const result: FreeSlot[] = [];
 

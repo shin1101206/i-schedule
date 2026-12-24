@@ -173,7 +173,7 @@ export function WeekGrid({
       const minIdx = Math.min(state.startSlotIndex, state.currentSlotIndex);
       const maxIdx = Math.max(state.startSlotIndex, state.currentSlotIndex);
       const startMinutes = timeSlots[minIdx].minutesFromMidnight;
-      // Nếu chỉ click 1 ô -> mặc định 60 phút (không vượt 23:00); nếu kéo -> đúng khoảng đã kéo
+      // Nếu chỉ click 1 ô -> mặc định 60 phút (không vượt 22:00); nếu kéo -> đúng khoảng đã kéo
       const endMinutes =
         minIdx === maxIdx
           ? Math.min(GRID_END_HOUR * 60, startMinutes + 60)
@@ -255,7 +255,7 @@ export function WeekGrid({
           });
         } else {
           cluster.start = Math.max(6 * 60, Math.min(cluster.start, candidate.start));
-          cluster.end = Math.min(23 * 60, Math.max(cluster.end, candidate.end));
+          cluster.end = Math.max(cluster.end, candidate.end);
           if (!cluster.attendees.some((item) => item.block.user_id === candidate.block.user_id)) {
             cluster.attendees.push(attendee);
           }
@@ -698,10 +698,10 @@ export function WeekGrid({
               })}
             </div>
 
-            {/* Thân lưới 06:00 -> 23:00 */}
+            {/* Thân lưới 06:00 -> 22:00 */}
             <div className="relative min-h-0 flex-1 grid grid-cols-[64px_repeat(7,minmax(0,1fr))]">
               {/* Cột trục giờ */}
-              <div className="relative grid grid-rows-[repeat(34,minmax(0,1fr))] border-r border-slate-200 bg-slate-50/50">
+              <div className="relative grid grid-rows-[repeat(32,minmax(0,1fr))] border-r border-slate-200 bg-slate-50/50">
                 {timeSlots.map((slot) => (
                   <div
                     key={slot.index}
@@ -715,7 +715,7 @@ export function WeekGrid({
                   </div>
                 ))}
                 <span className="absolute bottom-0 right-2 translate-y-1/2 bg-slate-50/80 text-[10px] font-medium tabular-nums text-slate-400">
-                  23:00
+                  {`${String(GRID_END_HOUR).padStart(2, '0')}:00`}
                 </span>
               </div>
 
@@ -736,7 +736,7 @@ export function WeekGrid({
                 return (
                   <div
                     key={toISODateString(day)}
-                    className={`relative grid grid-rows-[repeat(34,minmax(0,1fr))] border-r border-slate-200 last:border-r-0 ${
+                    className={`relative grid grid-rows-[repeat(32,minmax(0,1fr))] border-r border-slate-200 last:border-r-0 ${
                       meta.isToday ? 'bg-indigo-50/40' : 'bg-white'
                     }`}
                   >
@@ -829,7 +829,7 @@ export function WeekGrid({
                         const end = parseBlockTimeToMinutes(`${previewPlan.end_time}:00`);
                         if (start === null || end === null || end <= start) return null;
                         const gridStart = 6 * 60;
-                        const gridEnd = 23 * 60;
+                        const gridEnd = GRID_END_HOUR * 60;
                         const clampedStart = Math.max(start, gridStart);
                         const clampedEnd = Math.min(end, gridEnd);
                         if (clampedEnd <= clampedStart) return null;
@@ -853,7 +853,7 @@ export function WeekGrid({
                       (() => {
                         const nowMinutes =
                           currentTime.getHours() * 60 + currentTime.getMinutes();
-                        if (nowMinutes < 6 * 60 || nowMinutes > 23 * 60) return null;
+                        if (nowMinutes < 6 * 60 || nowMinutes > GRID_END_HOUR * 60) return null;
                         return (
                           <div
                             className="pointer-events-none absolute left-0 right-0 z-30 border-t border-rose-500"
@@ -888,7 +888,7 @@ export function WeekGrid({
                       mode === 'group' &&
                       groupedEventBlocksByDay[dayIndex]?.map((cluster, clusterIndex) => {
                         const gridStart = 6 * 60;
-                        const gridEnd = 23 * 60;
+                        const gridEnd = GRID_END_HOUR * 60;
                         const clampedStart = Math.max(gridStart, cluster.start);
                         const clampedEnd = Math.min(gridEnd, cluster.end);
                         if (clampedEnd <= clampedStart) return null;
@@ -897,6 +897,7 @@ export function WeekGrid({
                           ((clampedStart - gridStart) / (gridEnd - gridStart)) * 100;
                         const heightPercent =
                           ((clampedEnd - clampedStart) / (gridEnd - gridStart)) * 100;
+                        const extendsPastGrid = cluster.end > gridEnd;
                         const primaryBlock = cluster.attendees[0]?.block;
                         if (!primaryBlock) return null;
 
@@ -943,6 +944,11 @@ export function WeekGrid({
                                 </p>
                               </div>
                             )}
+                            {extendsPastGrid && (
+                              <span className="absolute bottom-0.5 right-1 z-20 rounded bg-white/90 px-1 text-[9px] font-semibold leading-3">
+                                đến {minutesToTimeLabel(cluster.end)}
+                              </span>
+                            )}
                           </button>
                         );
                       })}
@@ -953,6 +959,9 @@ export function WeekGrid({
                       displayedOwnBlocks.map((block) => {
                         const pos = getBlockPositionForDay(block.start_time, block.end_time, day, block);
                         if (!pos) return null;
+                        const blockEndMinutes = parseBlockTimeToMinutes(block.end_time);
+                        const extendsPastGrid =
+                          blockEndMinutes !== null && blockEndMinutes > GRID_END_HOUR * 60;
 
                         const statusStyle =
                           block.status === 'tentative'
@@ -997,7 +1006,15 @@ export function WeekGrid({
                                 </div>
                               </div>
                               <p className="truncate text-[10px] opacity-80">
-                                {formatTimeShort(block.start_time)} – {formatTimeShort(block.end_time)}
+                                {formatTimeShort(block.start_time)} –{' '}
+                                {extendsPastGrid
+                                  ? `${String(GRID_END_HOUR).padStart(2, '0')}:00`
+                                  : formatTimeShort(block.end_time)}
+                                {extendsPastGrid && (
+                                  <span className="ml-1 text-[9px] font-semibold">
+                                    · đến {formatTimeShort(block.end_time)}
+                                  </span>
+                                )}
                               </p>
                             </button>
 

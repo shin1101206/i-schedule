@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { AlertCircle, CalendarClock, Lock, RefreshCw } from 'lucide-react';
 import type { GroupMember, GroupWeekScheduleBlock, ScheduleMode } from '../types/schedule';
 import {
+  GRID_END_HOUR,
   doesBlockCoverSlot,
   formatTimeShort,
   generateTimeSlots,
@@ -9,6 +10,7 @@ import {
   getDayHeaderMeta,
   getHeatmapStyle,
   getWeekDays,
+  parseBlockTimeToMinutes,
   toISODateString,
 } from '../lib/timeUtils';
 
@@ -124,7 +126,7 @@ export function WeekGridSkeleton({
             </span>
           )}
           <span className="rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-500">
-            06:00 – 23:00 • Khung 30 phút
+            06:00 – 22:00 • Khung 30 phút
           </span>
         </div>
       </div>
@@ -233,7 +235,7 @@ export function WeekGridSkeleton({
               })}
             </div>
 
-            {/* Thân lưới 06:00 -> 23:00 */}
+            {/* Thân lưới 06:00 -> 22:00 */}
             <div
               className="relative grid grid-cols-[64px_repeat(7,minmax(0,1fr))]"
               style={{ height: `${gridHeightPx}px` }}
@@ -254,7 +256,7 @@ export function WeekGridSkeleton({
                   </div>
                 ))}
                 <span className="absolute bottom-0 right-2 translate-y-1/2 bg-slate-50/80 text-[10px] font-medium tabular-nums text-slate-400">
-                  23:00
+                  {`${String(GRID_END_HOUR).padStart(2, '0')}:00`}
                 </span>
               </div>
 
@@ -330,6 +332,9 @@ export function WeekGridSkeleton({
                       displayedBlocks.map((block) => {
                         const pos = getBlockPositionForDay(block.start_time, block.end_time, day);
                         if (!pos) return null;
+                        const blockEndMinutes = parseBlockTimeToMinutes(block.end_time);
+                        const extendsPastGrid =
+                          blockEndMinutes !== null && blockEndMinutes > GRID_END_HOUR * 60;
 
                         return (
                           <div
@@ -346,7 +351,15 @@ export function WeekGridSkeleton({
                               {block.title ?? 'Lịch bận'}
                             </p>
                             <p className="truncate text-[10px] text-indigo-700">
-                              {formatTimeShort(block.start_time)} – {formatTimeShort(block.end_time)}
+                              {formatTimeShort(block.start_time)} –{' '}
+                              {extendsPastGrid
+                                ? `${String(GRID_END_HOUR).padStart(2, '0')}:00`
+                                : formatTimeShort(block.end_time)}
+                              {extendsPastGrid && (
+                                <span className="ml-1 text-[9px] font-semibold">
+                                  · đến {formatTimeShort(block.end_time)}
+                                </span>
+                              )}
                             </p>
                           </div>
                         );

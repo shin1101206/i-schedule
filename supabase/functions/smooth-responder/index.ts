@@ -41,6 +41,7 @@ interface ParseResponseBody {
 }
 
 const MAX_TEXT_LENGTH = 300;
+const SUGGESTION_END_LIMIT_MINUTES = 22 * 60;
 const RATE_LIMIT_WINDOW_MS = 60_000;
 const RATE_LIMIT_MAX_REQUESTS = 15;
 const userRateBuckets = new Map<string, number[]>();
@@ -175,6 +176,7 @@ function sanitizePlanResponse(rawObj: Record<string, unknown>, freeSlots: Array<
     const startTime = normalizeTimeHHmm(obj.start_time);
     const endTime = normalizeTimeHHmm(obj.end_time);
     if (!isValidISODate(date) || !startTime || !endTime) continue;
+    if (getTimeMinutes(endTime) > SUGGESTION_END_LIMIT_MINUTES) continue;
     if (getTimeMinutes(endTime) <= getTimeMinutes(startTime)) continue;
 
     const slot = freeSlots.find((item) =>
@@ -478,6 +480,7 @@ Quy tắc:
 - Tuyệt đối không đề xuất bất kỳ date < min_date.
 - Nếu date == min_date, chỉ đề xuất end_time > current_time.
 - Không đề xuất ngày/quá khứ hoặc khung giờ đã kết thúc trong ngày hôm nay.
+- Không đề xuất khung giờ kết thúc sau 22:00; end_time phải <= 22:00.
 - Chỉ chọn start_time/end_time nằm hoàn toàn trong một free_slot.
 - Thời lượng đúng gần bằng duration_minutes.
 - Ưu tiên preferred_period, không được bịa lịch ngoài danh sách rảnh.
