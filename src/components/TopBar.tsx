@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import {
-  CalendarDays,
   Check,
   ChevronLeft,
   ChevronRight,
@@ -13,6 +12,7 @@ import {
 import type { GroupWithRole, ScheduleMode } from '../types/schedule';
 import type { RealtimeStatus } from '../hooks/useSchedule';
 import { formatWeekRangeLabel } from '../lib/timeUtils';
+import { BrandLogo } from './BrandLogo';
 
 interface TopBarProps {
   groups: GroupWithRole[];
@@ -78,11 +78,9 @@ export function TopBar({
         {/* Cụm trái: Thương hiệu + Chọn nhóm + Mã mời */}
         <div className="flex min-w-0 items-center gap-2.5">
           <div className="flex items-center gap-2 pr-1">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-600 text-white shadow-sm">
-              <CalendarDays className="h-4 w-4" />
-            </div>
+            <BrandLogo variant="mark" className="h-8 w-8 shrink-0" />
             <span className="hidden text-sm font-bold tracking-tight text-slate-900 sm:inline">
-              Lịch Nhóm
+              iSked
             </span>
           </div>
 

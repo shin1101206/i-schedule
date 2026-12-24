@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
-import { CalendarDays, KeyRound, Loader2, LogOut, Plus, Users, X } from 'lucide-react';
+import { KeyRound, Loader2, LogOut, Plus, Users, X } from 'lucide-react';
 import type { Group } from '../types/schedule';
+import { BrandLogo } from './BrandLogo';
 
 interface GroupGateProps {
   userDisplayName: string;
@@ -220,10 +221,8 @@ export function GroupGate({
   return (
     <div className="flex min-h-screen flex-col items-center justify-center bg-gradient-to-br from-slate-50 via-indigo-50/40 to-slate-100 px-4 py-10">
       <div className="mb-6 flex items-center gap-2.5 text-slate-900">
-        <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-600 text-white">
-          <CalendarDays className="h-5 w-5" />
-        </div>
-        <span className="text-lg font-bold tracking-tight">Lịch Bận Nhóm Theo Tuần</span>
+        <BrandLogo variant="mark" className="h-9 w-9 shrink-0" />
+        <span className="text-lg font-bold tracking-tight">iSked</span>
       </div>
 
       {card}

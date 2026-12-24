@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react';
-import { CalendarDays, Loader2, Lock, Mail, User } from 'lucide-react';
+import { Loader2, Lock, Mail, User } from 'lucide-react';
+import { BrandLogo } from './BrandLogo';
 
 interface AuthActionResult {
   ok: boolean;
@@ -86,12 +87,7 @@ export function AuthView({ onSignIn, onSignUp, onNotify, externalError }: AuthVi
     <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-slate-50 via-indigo-50/40 to-slate-100 px-4 py-12">
       <div className="w-full max-w-md">
         <div className="mb-8 text-center">
-          <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-indigo-600 text-white shadow-md shadow-indigo-600/20">
-            <CalendarDays className="h-6 w-6" />
-          </div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-            Lịch Bận Nhóm Theo Tuần
-          </h1>
+          <BrandLogo variant="full" className="mx-auto h-32 w-auto" />
           <p className="mt-1.5 text-sm text-slate-500">
             Cập nhật giờ bận riêng tư, tìm khung giờ rảnh chung cả nhóm.
           </p>
