@@ -1,0 +1,16 @@
+name: iSked Discord Cron
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger discord-notifier
+        run: |
+          curl -fsSL -X POST "https://brhhorzbbopkxmufpdit.supabase.co/functions/v1/discord-notifier" \
+            -H "Content-Type: application/json" \
+            -H "x-cron-secret: ${{ secrets.ISKED_CRON_SECRET }}" \
+            -d '{"mode":"cron"}'
