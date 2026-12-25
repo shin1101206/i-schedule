@@ -12,5 +12,7 @@ jobs:
         run: |
           curl -fsSL -X POST "https://brhhorzbbopkxmufpdit.supabase.co/functions/v1/discord-notifier" \
             -H "Content-Type: application/json" \
+            -H "Authorization: Bearer ${{ secrets.SUPABASE_ANON_KEY }}" \
+            -H "apikey: ${{ secrets.SUPABASE_ANON_KEY }}" \
             -H "x-cron-secret: ${{ secrets.ISKED_CRON_SECRET }}" \
             -d '{"mode":"cron"}'
