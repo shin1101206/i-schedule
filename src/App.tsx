@@ -17,6 +17,7 @@ import { EventModal } from './components/EventModal';
 import { ToastContainer } from './components/Toast';
 import { PlanSuggestModal } from './components/PlanSuggestModal';
 import { AccountModal } from './components/AccountModal';
+import { DiscordNotificationModal } from './components/DiscordNotificationModal';
 import { findFreeSlots } from './utils/freeSlotFinder';
 import { missingSupabaseEnvVars, supabaseConfigError } from './lib/supabase';
 import {
@@ -61,6 +62,7 @@ export default function App() {
   const [showGroupModal, setShowGroupModal] = useState(false);
   const [showPlanModal, setShowPlanModal] = useState(false);
   const [showAccountModal, setShowAccountModal] = useState(false);
+  const [showDiscordSettings, setShowDiscordSettings] = useState(false);
   const [previewPlan, setPreviewPlan] = useState<PlanSuggestion | null>(null);
   const [selectedSlotDetail, setSelectedSlotDetail] = useState<SelectedSlotDetail | null>(null);
   const [eventModal, setEventModal] = useState<ModalState>(() => ({
@@ -429,7 +431,16 @@ export default function App() {
         onToday={() => setWeekStart(getWeekStart(new Date()))}
         onChangeMode={setMode}
         onOpenAccount={() => setShowAccountModal(true)}
+        onOpenDiscordSettings={() => setShowDiscordSettings(true)}
         onSignOut={handleSignOut}
+        onNotify={notify}
+      />
+
+      <DiscordNotificationModal
+        open={showDiscordSettings}
+        groupId={groupState.activeGroup.id}
+        groupName={groupState.activeGroup.name}
+        onClose={() => setShowDiscordSettings(false)}
         onNotify={notify}
       />
 

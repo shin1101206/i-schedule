@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import {
+  Bell,
   Check,
   ChevronLeft,
   ChevronRight,
@@ -29,6 +30,7 @@ interface TopBarProps {
   onToday: () => void;
   onChangeMode: (mode: ScheduleMode) => void;
   onOpenAccount: () => void;
+  onOpenDiscordSettings: () => void;
   onSignOut: () => void;
   onNotify: (type: 'success' | 'error' | 'info', message: string) => void;
 }
@@ -55,6 +57,7 @@ export function TopBar({
   onToday,
   onChangeMode,
   onOpenAccount,
+  onOpenDiscordSettings,
   onSignOut,
   onNotify,
 }: TopBarProps) {
@@ -107,6 +110,15 @@ export function TopBar({
               aria-label="Tạo hoặc tham gia nhóm khác"
             >
               <Plus className="h-4 w-4" />
+            </button>
+            <button
+              type="button"
+              onClick={onOpenDiscordSettings}
+              title="Cài đặt thông báo Discord"
+              aria-label="Cài đặt thông báo Discord"
+              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 transition hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-600"
+            >
+              <Bell className="h-4 w-4" />
             </button>
           </div>
 
